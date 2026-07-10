@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mazer - A Cute Pastel Maze Adventure</title>
+    <meta name="description"
+        content="Guide the cute little mouse to the delicious cheese! Place checkpoints to line up a safe path and help the mouse navigate randomized mazes in this relaxing pastel puzzle game.">
+
+    <!-- Google Fonts for cute rounded typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&display=swap" rel="stylesheet">
+
+    <!-- Main Stylesheetheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="game-container">
+        <!-- Header -->
+        <header class="game-header">
+            <h1 class="logo bounce-hover">Mazer</h1>
+            <p class="subtitle">Guide the tiny mouse to the cheese! 🧀</p>
+        </header>
+
+        <!-- Main Workspace -->
+        <main class="game-layout">
+            <!-- Stats Dashboard -->
+            <section class="dashboard" aria-label="Game Statistics">
+                <div class="stat-card" id="stat-level-card">
+                    <span class="stat-label">Level</span>
+                    <span class="stat-value" id="level-display">1</span>
+                </div>
+                <div class="stat-card" id="stat-checkpoints-card">
+                    <span class="stat-label">Checkpoints</span>
+                    <span class="stat-value"><span id="checkpoints-used">0</span>/<span
+                            id="checkpoints-target">3</span></span>
+                </div>
+                <div class="stat-card" id="stat-rating-card">
+                    <span class="stat-label">Rating</span>
+                    <span class="stat-value rating-stars" id="rating-display">⭐⭐⭐</span>
+                </div>
+                <div class="stat-card" id="stat-status-card">
+                    <span class="stat-label">Connection</span>
+                    <span class="stat-value connection-status disconnected"
+                        id="connection-status-text">Disconnected</span>
+                </div>
+            </section>
+
+            <!-- Canvas Viewport -->
+            <section class="viewport-section" aria-label="Game Board">
+                <div class="canvas-wrapper">
+                    <canvas id="game-canvas" width="600" height="600"></canvas>
+                    <div id="canvas-overlay" class="overlay hidden">
+                        <div class="overlay-content">
+                            <span class="overlay-emoji">💡</span>
+                            <p id="overlay-message">Click on the white pathways to place checkpoints!</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Control Bar -->
+            <section class="controls-section" aria-label="Game Controls">
+                <button id="btn-run" class="btn btn-primary btn-bounce" disabled>
+                    <span class="btn-icon">🐭</span> Run, Mouse, Run!
+                </button>
+                <button id="btn-clear" class="btn btn-secondary btn-bounce">
+                    <span class="btn-icon">🔄</span> Clear Path
+                </button>
+                <button id="btn-new-maze" class="btn btn-secondary btn-bounce">
+                    <span class="btn-icon">🎲</span> New Maze
+                </button>
+                <div class="controls-subrow">
+                    <button id="btn-toggle-sound" class="btn btn-icon-only btn-bounce" title="Toggle Sound">
+                        <span id="sound-icon">🔊</span>
+                    </button>
+                    <button id="btn-help" class="btn btn-icon-only btn-bounce" title="How to Play">
+                        <span>❓</span>
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <!-- Help Modal -->
+        <div id="modal-help" class="modal hidden" role="dialog" aria-labelledby="help-title" aria-modal="true">
+            <div class="modal-backdrop"></div>
+            <div class="modal-card">
+                <h2 id="help-title" class="modal-title">How to Play Mazer</h2>
+                <div class="modal-body">
+                    <ol class="help-list">
+                        <li>
+                            <div class="help-step-icon">🐭</div>
+                            <div>Start from the cute <strong>mouse</strong> in the starting spot.</div>
+                        </li>
+                        <li>
+                            <div class="help-step-icon">📌</div>
+                            <div>Click on any open white corridor in the maze to place a <strong>checkpoint</strong>.
+                                Placed checkpoints will connect with a line.</div>
+                        </li>
+                        <li>
+                            <div class="help-step-icon">🧀</div>
+                            <div>Place checkpoints in sequence to map out a clear path to the <strong>cheese</strong>.
+                            </div>
+                        </li>
+                        <li>
+                            <div class="help-step-icon">⚡</div>
+                            <div>Ensure your checkpoints create a valid corridor path without running into walls. When
+                                connected, the line turns glowing green and the status says <strong>"Ready!"</strong>.
+                            </div>
+                        </li>
+                        <li>
+                            <div class="help-step-icon">🎬</div>
+                            <div>Click <strong>"Run, Mouse, Run!"</strong> and watch your cute companion follow the line
+                                to victory! Use fewer checkpoints for a 3-star score.</div>
+                        </li>
+                    </ol>
+                </div>
+                <button id="btn-close-help" class="btn btn-primary modal-btn btn-bounce">Got it!</button>
+            </div>
+        </div>
+
+        <!-- Level Clear Modal -->
+        <div id="modal-win" class="modal hidden" role="dialog" aria-labelledby="win-title" aria-modal="true">
+            <div class="modal-backdrop"></div>
+            <div class="modal-card win-card">
+                <div class="win-emoji-glow">🎉</div>
+                <h2 id="win-title" class="modal-title">Level Clear!</h2>
+                <div class="modal-body text-center">
+                    <p class="win-message">Squeak! The mouse enjoyed the cheese! 🧀</p>
+                    <div class="win-stars" id="win-stars-display">⭐⭐⭐</div>
+                    <div class="win-stats">
+                        <p>Checkpoints Used: <span id="win-checkpoints-used" class="highlight-text">0</span></p>
+                        <p>Ideal Checkpoints: <span id="win-checkpoints-target" class="highlight-text">0</span></p>
+                    </div>
+                </div>
+                <button id="btn-next-level" class="btn btn-primary modal-btn btn-bounce">Next Level ✨</button>
+            </div>
+        </div>
+
+        <!-- Custom Audio Alert for Initial Click (User Interaction required for Web Audio) -->
+        <div id="audio-toast" class="audio-toast hidden">
+            <span>🎵 Click anywhere to enable cute audio!</span>
+        </div>
+
+        <!-- Footer -->
+        <footer class="game-footer">
+            <p>Made with 💖 for maze lovers. Keep chilling!</p>
+        </footer>
+    </div>
+
+    <!-- Scripts -->
+    <script src="game.js"></script>
+</body>
+
+</html>
